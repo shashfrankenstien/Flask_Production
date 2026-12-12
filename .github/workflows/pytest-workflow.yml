@@ -12,9 +12,13 @@ jobs:
         exclude:
           - os: 'ubuntu-latest'
             python-version: '3.8'
+          - os: 'ubuntu-latest'
+            python-version: '3.9'
         include:
           - os: 'ubuntu-22.04'
             python-version: '3.8'
+          - os: 'ubuntu-22.04'
+            python-version: '3.9'
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout
