@@ -167,16 +167,18 @@ class SQLAlchemyState(BaseStateHandler):
 					)
 				)
 			else:
-				expired_ids = select(self.fp_state_hist.c.id).where(
+				expired_ids = conn.execute(select(self.fp_state_hist.c.id).where(
 					self.fp_state_hist.c.app_id == self._cur_app_unique_info_hash,
 					self.fp_state_hist.c.signature == signature
 				).order_by(
 					self.fp_state_hist.c.archived_at.desc(),
 					self.fp_state_hist.c.id.desc()
-				).offset(self._hist_limit) # offset here exclues self._hist_limit number of rows and takes everything older
-				conn.execute(
-					self.fp_state_hist.delete().where(self.fp_state_hist.c.id.in_(expired_ids))
-				)
+				).offset(self._hist_limit)) # offset here exclues self._hist_limit number of rows and takes everything older
+				expired_ids = [i[0] for i in expired_ids.fetchall()]
+				if expired_ids:
+					conn.execute(
+						self.fp_state_hist.delete().where(self.fp_state_hist.c.id.in_(expired_ids))
+					)
 
 
 	def restore_all_job_logs(self, jobs_list):
